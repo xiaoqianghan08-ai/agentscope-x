@@ -21,6 +21,7 @@ import io.agentscope.claw2.web.scaffold.WorkspaceScaffolder;
 import io.agentscope.claw2.web.toolbus.ToolEventBus;
 import io.agentscope.claw2.web.toolbus.ToolNotificationMiddleware;
 import io.agentscope.core.model.Model;
+import io.agentscope.core.model.ModelRegistry;
 import io.agentscope.extensions.model.dashscope.DashScopeChatModel;
 import io.agentscope.harness.agent.gateway.channel.ChannelConfig;
 import io.agentscope.harness.agent.gateway.channel.DmScope;
@@ -65,6 +66,9 @@ public class BuilderConfig {
     @Value("${claw.home:#{systemProperties['user.home']}/.agentscope/claw}")
     private String clawHome;
 
+    @Value("${claw.model-id:}")
+    private String modelId;
+
     @Value("${claw.dashscope.api-key:}")
     private String dashscopeApiKey;
 
@@ -89,8 +93,14 @@ public class BuilderConfig {
 
     @Bean
     @ConditionalOnMissingBean(Model.class)
-    @ConditionalOnExpression("'${claw.dashscope.api-key:}' != ''")
-    public Model dashscopeModel() {
+    @ConditionalOnExpression("'${claw.model-id:}' != '' || '${claw.dashscope.api-key:}' != ''")
+    public Model configuredModel() {
+        if (modelId != null && !modelId.isBlank()) {
+            String trimmed = modelId.trim();
+            log.info("Building model from ModelRegistry: id={}", trimmed);
+            return ModelRegistry.resolve(trimmed);
+        }
+
         log.info("Building DashScopeChatModel: model={}", dashscopeModelName);
         return DashScopeChatModel.builder()
                 .apiKey(dashscopeApiKey)
@@ -121,12 +131,13 @@ public class BuilderConfig {
             throw new IllegalStateException(
                     "agentscope-claw cannot start without a model.\n"
                             + "  Configure one of the following before launching:\n"
-                            + "    * set the DASHSCOPE_API_KEY environment variable, or\n"
-                            + "    * set claw.dashscope.api-key in application.yml, or\n"
+                            + "    * set claw.model-id, for example ollama:qwen3.5:4b-q4_K_m, or\n"
+                            + "    * set the CLAW_MODEL_ID environment variable, or\n"
+                            + "    * set the DASHSCOPE_API_KEY environment variable for legacy"
+                            + " DashScope fallback, or\n"
                             + "    * register your own io.agentscope.core.model.Model"
                             + " Spring @Bean.\n"
-                            + "  See claw.dashscope.model-name (default: qwen-max) to override the"
-                            + " model id.");
+                            + "  See claw.model-id to override the model id.");
         }
 
         builder.configureAllAgents(b -> b.middleware(new ToolNotificationMiddleware(toolEventBus)));

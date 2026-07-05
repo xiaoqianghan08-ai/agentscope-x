@@ -19,6 +19,7 @@ import io.agentscope.core.model.Model;
 import io.agentscope.core.tool.Toolkit;
 import io.agentscope.extensions.model.anthropic.AnthropicChatModel;
 import io.agentscope.extensions.model.dashscope.DashScopeChatModel;
+import io.agentscope.extensions.model.ollama.OllamaChatModel;
 import io.agentscope.extensions.model.openai.OpenAIChatModel;
 import io.agentscope.harness.agent.HarnessAgent;
 import io.agentscope.harness.agent.IsolationScope;
@@ -112,8 +113,8 @@ public final class CodingAgentFactory {
     /**
      * Builds the model from the {@code CODING_MODEL_ID} environment variable.
      *
-     * <p>Supported prefixes: {@code dashscope:<name>} (default), {@code openai:<name>},
-     * {@code anthropic:<name>}.
+     * <p>Supported prefixes: {@code ollama:<name>} (default), {@code dashscope:<name>},
+     * {@code openai:<name>}, {@code anthropic:<name>}.
      *
      * <p>When {@code FALLBACK_MODEL_ID} is also set, the primary model is wrapped with a
      * {@link FallbackModel} so retryable errors transparently fail over.
@@ -150,6 +151,15 @@ public final class CodingAgentFactory {
             }
             return b.build();
         }
+        if (modelId.startsWith("ollama:")) {
+            String name = modelId.substring("ollama:".length());
+            String baseUrl = System.getenv("OLLAMA_BASE_URL");
+            OllamaChatModel.Builder b = OllamaChatModel.builder().modelName(name);
+            if (baseUrl != null && !baseUrl.isBlank()) {
+                b.baseUrl(baseUrl);
+            }
+            return b.build();
+        }
         String name =
                 modelId.startsWith("dashscope:")
                         ? modelId.substring("dashscope:".length())
@@ -160,7 +170,7 @@ public final class CodingAgentFactory {
 
     public static String resolveModelId() {
         String env = System.getenv("CODING_MODEL_ID");
-        return (env != null && !env.isBlank()) ? env : "dashscope:qwen-max";
+        return (env != null && !env.isBlank()) ? env : "ollama:qwen3.5:4b-q4_K_m";
     }
 
     private static int resolveMaxIters() {

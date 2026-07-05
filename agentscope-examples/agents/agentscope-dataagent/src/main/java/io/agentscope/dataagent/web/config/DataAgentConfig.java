@@ -16,6 +16,7 @@
 package io.agentscope.dataagent.web.config;
 
 import io.agentscope.core.model.Model;
+import io.agentscope.core.model.ModelRegistry;
 import io.agentscope.core.state.AgentStateStore;
 import io.agentscope.core.state.InMemoryAgentStateStore;
 import io.agentscope.dataagent.runtime.DataAgentBootstrap;
@@ -99,6 +100,9 @@ public class DataAgentConfig {
 
     private static final Logger log = LoggerFactory.getLogger(DataAgentConfig.class);
 
+    @Value("${dataagent.model-id:}")
+    private String modelId;
+
     @Value("${dataagent.dashscope.api-key:}")
     private String dashscopeApiKey;
 
@@ -134,8 +138,14 @@ public class DataAgentConfig {
      */
     @Bean
     @ConditionalOnMissingBean(Model.class)
-    @ConditionalOnExpression("'${dataagent.dashscope.api-key:}' != ''")
-    public Model dashscopeModel() {
+    @ConditionalOnExpression(
+            "'${dataagent.model-id:}' != '' || '${dataagent.dashscope.api-key:}' != ''")
+    public Model configuredModel() {
+        if (modelId != null && !modelId.isBlank()) {
+            String trimmed = modelId.trim();
+            log.info("Resolving ModelRegistry model: {}", trimmed);
+            return ModelRegistry.resolve(trimmed);
+        }
         log.info("Building DashScopeChatModel: model={}", dashscopeModelName);
         return DashScopeChatModel.builder()
                 .apiKey(dashscopeApiKey)

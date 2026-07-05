@@ -6,7 +6,6 @@ All environment variables consumed by `agentscope-codingagent`.
 
 | Variable                    | Description                                                          | Example                                |
 |-----------------------------|----------------------------------------------------------------------|----------------------------------------|
-| `ANTHROPIC_API_KEY`         | API key for Claude models (primary LLM)                              | `sk-ant-api03-...`                     |
 | `GITHUB_WEBHOOK_SECRET`     | HMAC secret used to verify `X-Hub-Signature-256` on webhook events   | `your-random-secret`                   |
 
 ## GitHub Authentication (one of the following)
@@ -22,9 +21,11 @@ All environment variables consumed by `agentscope-codingagent`.
 
 | Variable                    | Description                                                          | Default / Example                      |
 |-----------------------------|----------------------------------------------------------------------|----------------------------------------|
-| `MODEL_ID`                  | Primary model identifier                                             | `claude-sonnet-4-5`                    |
+| `CODING_MODEL_ID`           | Primary model identifier                                             | `ollama:qwen3.5:4b-q4_K_m`             |
+| `OLLAMA_BASE_URL`           | Ollama server URL when using `ollama:*` models                       | `http://localhost:11434`               |
 | `FALLBACK_MODEL_ID`         | Fallback model used when primary is rate-limited or overloaded       | `claude-haiku-3-5`                     |
 | `OPENAI_API_KEY`            | OpenAI API key (if using OpenAI models)                              | `sk-proj-...`                          |
+| `ANTHROPIC_API_KEY`         | Anthropic API key (if using Anthropic models)                        | `sk-ant-api03-...`                     |
 
 ## Sandbox
 

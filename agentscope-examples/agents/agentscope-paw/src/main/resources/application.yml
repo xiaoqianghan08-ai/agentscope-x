@@ -26,7 +26,11 @@ spring:
 claw:
   home: ${CLAW_HOME:#{systemProperties['user.home']}/.agentscope/claw}
 
-  # ---- DashScope model (used when no Model Spring bean is present) ----
+  # ---- Model configuration ----
+  # Default to local Ollama. Override with CLAW_MODEL_ID, e.g. dashscope:qwen-max.
+  model-id: ${CLAW_MODEL_ID:ollama:qwen3.5:4b-q4_K_m}
+
+  # ---- DashScope fallback configuration (used only when model-id is blank) ----
   # Set DASHSCOPE_API_KEY env var or override api-key below.
   dashscope:
     api-key: ${DASHSCOPE_API_KEY:}

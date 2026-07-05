@@ -20,6 +20,7 @@ import io.agentscope.builder.runtime.config.ChannelConfigEntry;
 import io.agentscope.builder.web.toolbus.ToolEventBus;
 import io.agentscope.builder.web.toolbus.ToolNotificationMiddleware;
 import io.agentscope.core.model.Model;
+import io.agentscope.core.model.ModelRegistry;
 import io.agentscope.core.state.AgentStateStore;
 import io.agentscope.core.state.InMemoryAgentStateStore;
 import io.agentscope.core.state.JsonFileAgentStateStore;
@@ -95,6 +96,9 @@ public class BuilderConfig {
 
     private static final Logger log = LoggerFactory.getLogger(BuilderConfig.class);
 
+    @Value("${builder.model-id:${claw.model-id:}}")
+    private String modelId;
+
     @Value("${builder.dashscope.api-key:${claw.dashscope.api-key:}}")
     private String dashscopeApiKey;
 
@@ -129,8 +133,15 @@ public class BuilderConfig {
      */
     @Bean
     @ConditionalOnMissingBean(Model.class)
-    @ConditionalOnExpression("'${builder.dashscope.api-key:${claw.dashscope.api-key:}}' != ''")
-    public Model dashscopeModel() {
+    @ConditionalOnExpression(
+            "'${builder.model-id:${claw.model-id:}}' != '' || "
+                    + "'${builder.dashscope.api-key:${claw.dashscope.api-key:}}' != ''")
+    public Model configuredModel() {
+        if (modelId != null && !modelId.isBlank()) {
+            String trimmed = modelId.trim();
+            log.info("Resolving ModelRegistry model: {}", trimmed);
+            return ModelRegistry.resolve(trimmed);
+        }
         log.info("Building DashScopeChatModel: model={}", dashscopeModelName);
         return DashScopeChatModel.builder()
                 .apiKey(dashscopeApiKey)
