@@ -40,9 +40,10 @@ const dictionary: Record<string, string> = {
   'No description': '暂无描述',
   'No description.': '暂无描述。',
   'None.': '无。',
-  'Agents': 'Agents',
+  'Agents': '智能体',
   'All': '全部',
   'Clone': '克隆',
+  '+ New agent': '+ 新建 Agent',
   'Create': '创建',
   'Creating...': '正在创建...',
   'Creating…': '正在创建...',
@@ -55,6 +56,8 @@ const dictionary: Record<string, string> = {
   'Save configuration': '保存配置',
   'Saved.': '已保存。',
   'Saved. Channel hot-reloaded.': '已保存，渠道已热加载。',
+  'Loading...': '加载中...',
+  'Loading…': '加载中...',
   'Delete': '删除',
   'Delete agent': '删除 Agent',
   'Refresh': '刷新',
@@ -143,7 +146,16 @@ const dictionary: Record<string, string> = {
   'Owner': '所有者',
   'Scope': '范围',
   'Tier': '权限等级',
+  'global': '全局',
+  'owner': '所有者',
+  'No agents in this view yet.': '当前视图暂无 Agent。',
+  'Show API request details': '查看 API 请求详情',
+  'Clone into my namespace': '克隆到我的命名空间',
+  'Close': '关闭',
+  'Copy': '复制',
+  'Each agent is defined by its workspace folder: files like': '每个 Agent 都由其工作区文件夹定义，例如',
   'Each agent is defined by its workspace folder — files like': '每个 Agent 都由其工作区文件夹定义，例如',
+  ', skills and subagents shape its behaviour.': '，skills 和 subagents 会共同塑造它的行为。',
   'skills and subagents shape its behaviour.': 'skills 和 subagents 会共同塑造它的行为。',
   'Tools the agent can call this session. Built-in tools come from the harness;':
     '该 Agent 在本会话可调用的工具。内置工具来自 harness；',
@@ -164,6 +176,7 @@ const regexTranslations: Array<[RegExp, (match: RegExpMatchArray) => string]> = 
   [/^Failed to load agent: (.+)$/, m => `加载 Agent 失败：${m[1]}`],
   [/^Failed to load active tools \((.+)\)$/, m => `加载已启用工具失败（${m[1]}）`],
   [/^Failed to load (.+): (.+)$/, m => `加载 ${m[1]} 失败：${m[2]}`],
+  [/^shared by (.+)$/, m => `由 ${m[1]} 共享`],
   [/^Message (.+)\.\.\.$/, m => `给 ${m[1]} 发消息...`],
   [/^Message (.+)…$/, m => `给 ${m[1]} 发消息...`],
   [/^Delete agent "(.+)"\? This removes its workspace and sessions\.$/, m => `确定删除 Agent "${m[1]}"？这会移除它的工作区和会话。`],
@@ -188,6 +201,12 @@ export function translate(text: string, language: Language): string {
     if (match) return text.replace(normalized, render(match));
   }
   return text;
+}
+
+function isKnownRenderedText(original: string, current: string): boolean {
+  const normalizedCurrent = normalize(current);
+  return normalizedCurrent === normalize(original)
+    || normalizedCurrent === normalize(translate(original, 'zh'));
 }
 
 function shouldSkipNode(node: Node): boolean {
@@ -237,9 +256,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
         const stored = originals.get(attr);
         if (!stored) {
           originals.set(attr, current);
-        } else {
-          const rendered = translate(stored, language);
-          if (current !== stored && current !== rendered) originals.set(attr, current);
+        } else if (!isKnownRenderedText(stored, current)) {
+          originals.set(attr, current);
         }
         const original = originals.get(attr) ?? current;
         const next = translate(original, language);
@@ -253,9 +271,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       const stored = textOriginals.get(node);
       if (stored === undefined) {
         textOriginals.set(node, current);
-      } else {
-        const rendered = translate(stored, language);
-        if (current !== stored && current !== rendered) textOriginals.set(node, current);
+      } else if (!isKnownRenderedText(stored, current)) {
+        textOriginals.set(node, current);
       }
       const original = textOriginals.get(node) ?? '';
       const next = translate(original, language);
