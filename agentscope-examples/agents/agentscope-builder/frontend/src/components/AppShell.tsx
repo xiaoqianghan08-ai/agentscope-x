@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 import { clearToken, getUsername, isAdmin } from '../api/auth';
 import AgentRail from './AgentRail';
+import { LanguageToggle } from '../i18n';
 
 function UserMenu({ username, admin, onLogout }: {
   username: string;
@@ -175,7 +176,10 @@ export default function AppShell() {
             <NavLink to="/marketplaces" label="My Marketplaces" />
             {admin && <NavLink to="/channels" label="Channels" />}
           </div>
-          <UserMenu username={username} admin={admin} onLogout={logout} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <LanguageToggle compact />
+            <UserMenu username={username} admin={admin} onLogout={logout} />
+          </div>
         </div>
 
         <div style={{ flex: 1, overflow: 'auto' }}>

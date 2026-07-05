@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { login, saveToken } from '../api/auth';
+import { LanguageToggle } from '../i18n';
 
 const s: Record<string, React.CSSProperties> = {
   page: {
@@ -90,6 +91,9 @@ export default function LoginPage() {
 
   return (
     <div style={s.page}>
+      <div style={{ position: 'fixed', top: 20, right: 24 }}>
+        <LanguageToggle />
+      </div>
       <form style={s.card} onSubmit={handleSubmit}>
         <div style={s.brand}>
           <span style={s.brandIcon}>⚙</span>

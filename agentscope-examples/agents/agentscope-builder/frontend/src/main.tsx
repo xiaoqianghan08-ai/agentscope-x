@@ -22,6 +22,7 @@ import MarketplacesPage from './pages/MarketplacesPage';
 import AppShell from './components/AppShell';
 import AgentLayout from './components/AgentLayout';
 import { clearToken, getToken, me } from './api/auth';
+import { LanguageProvider } from './i18n';
 
 /**
  * Token-presence check is not enough — a stale token (issued by a previous build,
@@ -60,37 +61,39 @@ function PrivateRoute({ children }: { children: React.ReactElement }) {
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <BrowserRouter>
-      <Routes>
-        <Route path="/login" element={<LoginPage />} />
+    <LanguageProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
 
-        <Route element={<PrivateRoute><AppShell /></PrivateRoute>}>
-          <Route path="/" element={<Navigate to="/agents" replace />} />
-          <Route path="/agents" element={<AgentsHubPage />} />
-          <Route path="/agents/new" element={<AgentCreatePage />} />
-          <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/admin/users" element={<AdminUsersPage />} />
-          <Route path="/marketplaces" element={<MarketplacesPage />} />
-          <Route path="/channels" element={<ChannelsHubPage />} />
-          <Route path="/channels/:channelId" element={<ChannelDetailPage />} />
+          <Route element={<PrivateRoute><AppShell /></PrivateRoute>}>
+            <Route path="/" element={<Navigate to="/agents" replace />} />
+            <Route path="/agents" element={<AgentsHubPage />} />
+            <Route path="/agents/new" element={<AgentCreatePage />} />
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/admin/users" element={<AdminUsersPage />} />
+            <Route path="/marketplaces" element={<MarketplacesPage />} />
+            <Route path="/channels" element={<ChannelsHubPage />} />
+            <Route path="/channels/:channelId" element={<ChannelDetailPage />} />
 
-          <Route path="/agents/:id" element={<AgentLayout />}>
-            <Route index element={<Navigate to="chat" replace />} />
-            <Route path="chat" element={<AgentChatPage />} />
-            <Route path="workspace" element={<AgentWorkspacePage />} />
-            <Route path="sessions" element={<AgentSessionsPage />} />
-            <Route path="sessions/:key" element={<AgentSessionDetailPage />} />
-            <Route path="channels" element={<AgentChannelsPage />} />
-            <Route path="skills" element={<AgentSkillsPage />} />
-            <Route path="tools" element={<AgentToolsPage />} />
-            <Route path="subagents" element={<AgentSubagentsPage />} />
-            <Route path="activity" element={<AgentActivityPage />} />
-            <Route path="settings" element={<AgentSettingsPage />} />
+            <Route path="/agents/:id" element={<AgentLayout />}>
+              <Route index element={<Navigate to="chat" replace />} />
+              <Route path="chat" element={<AgentChatPage />} />
+              <Route path="workspace" element={<AgentWorkspacePage />} />
+              <Route path="sessions" element={<AgentSessionsPage />} />
+              <Route path="sessions/:key" element={<AgentSessionDetailPage />} />
+              <Route path="channels" element={<AgentChannelsPage />} />
+              <Route path="skills" element={<AgentSkillsPage />} />
+              <Route path="tools" element={<AgentToolsPage />} />
+              <Route path="subagents" element={<AgentSubagentsPage />} />
+              <Route path="activity" element={<AgentActivityPage />} />
+              <Route path="settings" element={<AgentSettingsPage />} />
+            </Route>
+
+            <Route path="*" element={<Navigate to="/agents" replace />} />
           </Route>
-
-          <Route path="*" element={<Navigate to="/agents" replace />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+        </Routes>
+      </BrowserRouter>
+    </LanguageProvider>
   </React.StrictMode>,
 );
